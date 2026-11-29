@@ -1,0 +1,285 @@
+provider=local model=qwen3.8-27b mcp_tools=['list_inventory', 'check_quantity', 'add_item', 'deduct_item']
+request: plan 3 prints desk setup, PLA only, each under 3 hours
+[start] inventory: {"608 bearing": {"quantity": 0, "unit": "pcs"}, "felt pad": {"quantity": 12, "unit": "pcs"}, "m3 heat-set insert": {"quantity": 2, "unit": "pcs"}, "m3 screw": {"quantity": 10, "unit": "pcs"}, "neodymium magnet 10x3": {"quantity": 4, "unit": "pcs"}, "petg filament": {"quantity": 120, "unit": "g"}, "pla filament": {"quantity": 650, "unit": "g"}, "super glue": {"quantity": 8, "unit": "ml"}, "tpu filament": {"quantity": 0, "unit": "g"}, "wood screw 4x30": {"quantity": 20, "unit": "pcs"}}
+[step 1] -> list_inventory({})
+[step 1] <- {
+  "items": {
+    "608 bearing": {
+      "quantity": 0,
+      "unit": "pcs"
+    },
+    "felt pad": {
+      "quantity": 12,
+      "unit": "pcs"
+    },
+    "m3 heat-set insert": {
+      "quantity": 2,
+      "unit": "pcs"
+    },
+    "m3 screw": {
+      "quantity": 10,
+      "unit": "pcs"
+    },
+    "neodymium magnet 10x3": {
+      "quantity": 4,
+      "unit": "pcs"
+    },
+    "petg filament": {
+      "quantity": 120,
+      "unit": "g"
+    },
+    "pla filament": {
+      "quantity": 650,
+      "unit": "g"
+    },
+    "super glue": {
+      "quantity": 8,
+      "unit": "ml"
+    },
+    "tpu filament": {
+      "quantity": 0,
+      "unit": "g"
+    },
+    "wood screw 4x30": {
+      "quantity": 20,
+      "unit": "pcs"
+    }
+  }
+}
+[step 1] -> search_projects({"query": "desk", "allowed_filaments": ["pla"], "max_hours": 3})
+[step 1] <- {"projects": [{"id": "cable-clips", "name": "Desk cable clips (set of 8)", "hours": 2, "difficulty": "beginner", "tags": ["desk", "tech", "organizing"], "needs": [{"name": "pla filament", "quantity": 40, "unit": "g"}], "steps": ["Print flat, 0.2 mm layers, no supports", "Snap onto the desk edge"]}, {"id": "phone-stand", "name": "Adjustable phone stand", "hours": 2.5, "difficulty": "beginner", "tags": ["desk", "tech"], "needs": [{"name": "pla filament", "quantity": 60, "unit": "g"}, {"name": "felt pad", "quantity": 4, "unit": "pcs"}], "steps": ["Print both parts lying flat", "Press the hinge together", "Stick felt pads under the base"]}, {"id": "headset-wall-mount", "name": "Under-desk headset hook", "hours": 1.5, "difficulty": "beginner", "tags": ["desk", "tech"], "needs": [{"name": "pla filament", "quantity": 35, "unit": "g"}, {"name": "wood screw 4x30", "quantity": 2, "unit": "pcs"}], "steps": ["Print upright", "Screw under the desk"]}]}
+[step 2] model: All three projects fit: desk-themed, PLA only, each under 3 hours. Checking materials against stock:
+
+- PLA: 40 + 60 + 35 = 135 g needed, 650 g in stock ✓
+- Felt pads: 4 pcs needed, 12 in stock ✓
+- Wood screws 4x30: 2 pcs needed, 20 in stock ✓
+
+Nothing is missing, so the shopping list is empty.
+[step 2] -> write_shopping_list({"project_ids": ["cable-clips", "phone-stand", "headset-wall-mount"], "items": []})
+[step 2] <- {"written": "output\\shopping_list.md", "items": {}}
+[step 3] model: Shopping list written (empty — everything is in stock). Now deducting the materials for all three prints:
+[step 3] -> deduct_item({"name": "pla filament", "quantity": 40, "unit": "g"})
+[step 3] <- {
+  "name": "pla filament",
+  "quantity": 610,
+  "unit": "g"
+}
+[step 3] -> deduct_item({"name": "pla filament", "quantity": 60, "unit": "g"})
+[step 3] <- {
+  "name": "pla filament",
+  "quantity": 550,
+  "unit": "g"
+}
+[step 3] -> deduct_item({"name": "felt pad", "quantity": 4, "unit": "pcs"})
+[step 3] <- {
+  "name": "felt pad",
+  "quantity": 8,
+  "unit": "pcs"
+}
+[step 3] -> deduct_item({"name": "pla filament", "quantity": 35, "unit": "g"})
+[step 3] <- {
+  "name": "pla filament",
+  "quantity": 515,
+  "unit": "g"
+}
+[step 3] -> deduct_item({"name": "wood screw 4x30", "quantity": 2, "unit": "pcs"})
+[step 3] <- {
+  "name": "wood screw 4x30",
+  "quantity": 18,
+  "unit": "pcs"
+}
+[step 4] -> final_answer({"status": "plan", "summary": "Planned 3 desk-setup prints, all PLA and under 3 hours: Desk cable clips (2h, 40g PLA), Adjustable phone stand (2.5h, 60g PLA + 4 felt pads), Under-desk headset hook (1.5h, 35g PLA + 2 wood screws 4x30). Everything was already in stock, so the shopping list is empty. Deducted 135g PLA, 4 felt pads and 2 wood screws — remaining: 515g PLA, 8 felt pads, 18 wood screws."})
+
+=== RESULT (structured) ===
+{
+  "status": "ok",
+  "summary": "Planned 3 desk-setup prints, all PLA and under 3 hours: Desk cable clips (2h, 40g PLA), Adjustable phone stand (2.5h, 60g PLA + 4 felt pads), Under-desk headset hook (1.5h, 35g PLA + 2 wood screws 4x30). Everything was already in stock, so the shopping list is empty. Deducted 135g PLA, 4 felt pads and 2 wood screws — remaining: 515g PLA, 8 felt pads, 18 wood screws.",
+  "steps": 4,
+  "plan": [
+    {
+      "id": "cable-clips",
+      "name": "Desk cable clips (set of 8)",
+      "hours": 2,
+      "difficulty": "beginner",
+      "needs": [
+        {
+          "name": "pla filament",
+          "quantity": 40,
+          "unit": "g"
+        }
+      ],
+      "steps": [
+        "Print flat, 0.2 mm layers, no supports",
+        "Snap onto the desk edge"
+      ]
+    },
+    {
+      "id": "phone-stand",
+      "name": "Adjustable phone stand",
+      "hours": 2.5,
+      "difficulty": "beginner",
+      "needs": [
+        {
+          "name": "pla filament",
+          "quantity": 60,
+          "unit": "g"
+        },
+        {
+          "name": "felt pad",
+          "quantity": 4,
+          "unit": "pcs"
+        }
+      ],
+      "steps": [
+        "Print both parts lying flat",
+        "Press the hinge together",
+        "Stick felt pads under the base"
+      ]
+    },
+    {
+      "id": "headset-wall-mount",
+      "name": "Under-desk headset hook",
+      "hours": 1.5,
+      "difficulty": "beginner",
+      "needs": [
+        {
+          "name": "pla filament",
+          "quantity": 35,
+          "unit": "g"
+        },
+        {
+          "name": "wood screw 4x30",
+          "quantity": 2,
+          "unit": "pcs"
+        }
+      ],
+      "steps": [
+        "Print upright",
+        "Screw under the desk"
+      ]
+    }
+  ],
+  "shopping_list": [],
+  "inventory_before": {
+    "608 bearing": {
+      "quantity": 0,
+      "unit": "pcs"
+    },
+    "felt pad": {
+      "quantity": 12,
+      "unit": "pcs"
+    },
+    "m3 heat-set insert": {
+      "quantity": 2,
+      "unit": "pcs"
+    },
+    "m3 screw": {
+      "quantity": 10,
+      "unit": "pcs"
+    },
+    "neodymium magnet 10x3": {
+      "quantity": 4,
+      "unit": "pcs"
+    },
+    "petg filament": {
+      "quantity": 120,
+      "unit": "g"
+    },
+    "pla filament": {
+      "quantity": 650,
+      "unit": "g"
+    },
+    "super glue": {
+      "quantity": 8,
+      "unit": "ml"
+    },
+    "tpu filament": {
+      "quantity": 0,
+      "unit": "g"
+    },
+    "wood screw 4x30": {
+      "quantity": 20,
+      "unit": "pcs"
+    }
+  },
+  "inventory_after": {
+    "608 bearing": {
+      "quantity": 0,
+      "unit": "pcs"
+    },
+    "felt pad": {
+      "quantity": 8,
+      "unit": "pcs"
+    },
+    "m3 heat-set insert": {
+      "quantity": 2,
+      "unit": "pcs"
+    },
+    "m3 screw": {
+      "quantity": 10,
+      "unit": "pcs"
+    },
+    "neodymium magnet 10x3": {
+      "quantity": 4,
+      "unit": "pcs"
+    },
+    "petg filament": {
+      "quantity": 120,
+      "unit": "g"
+    },
+    "pla filament": {
+      "quantity": 515,
+      "unit": "g"
+    },
+    "super glue": {
+      "quantity": 8,
+      "unit": "ml"
+    },
+    "tpu filament": {
+      "quantity": 0,
+      "unit": "g"
+    },
+    "wood screw 4x30": {
+      "quantity": 18,
+      "unit": "pcs"
+    }
+  }
+}
+
+=== REPORT ===
+# PrintBin plan
+
+Planned 3 desk-setup prints, all PLA and under 3 hours: Desk cable clips (2h, 40g PLA), Adjustable phone stand (2.5h, 60g PLA + 4 felt pads), Under-desk headset hook (1.5h, 35g PLA + 2 wood screws 4x30). Everything was already in stock, so the shopping list is empty. Deducted 135g PLA, 4 felt pads and 2 wood screws — remaining: 515g PLA, 8 felt pads, 18 wood screws.
+
+## 1. Desk cable clips (set of 8) (2 h, beginner)
+Materials: 40 g pla filament
+1. Print flat, 0.2 mm layers, no supports
+2. Snap onto the desk edge
+
+## 2. Adjustable phone stand (2.5 h, beginner)
+Materials: 60 g pla filament, 4 pcs felt pad
+1. Print both parts lying flat
+2. Press the hinge together
+3. Stick felt pads under the base
+
+## 3. Under-desk headset hook (1.5 h, beginner)
+Materials: 35 g pla filament, 2 pcs wood screw 4x30
+1. Print upright
+2. Screw under the desk
+
+## Shopping list (missing items only)
+- nothing to buy
+
+## Inventory after the prints
+| item | before | after |
+|---|---|---|
+| 608 bearing | 0 | 0 pcs |
+| felt pad | 12 | 8 pcs |
+| m3 heat-set insert | 2 | 2 pcs |
+| m3 screw | 10 | 10 pcs |
+| neodymium magnet 10x3 | 4 | 4 pcs |
+| petg filament | 120 | 120 g |
+| pla filament | 650 | 515 g |
+| super glue | 8 | 8 ml |
+| tpu filament | 0 | 0 g |
+| wood screw 4x30 | 20 | 18 pcs |
